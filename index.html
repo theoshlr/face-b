@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Face B</title>
+<meta name="description" content="Mon catalogue de vinyles, branché sur Discogs.">
+<meta name="theme-color" content="#1f3bd6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Face B">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f0,#0e0e10);--ink:light-dark(#111114,#f2f2ee);--mute:light-dark(#66666d,#9c9ca5);--card:light-dark(#fff,#19191c);--line:light-dark(#dadad4,#2d2d32);--blue:#1f3bd6;--org:#ff5b1f;--orgink:#160700;--ti:"Archivo Black","Arial Black",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,h4{font-family:var(--ti);font-weight:400;line-height:1.08;margin:0;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:var(--blue);color:#fff;padding-top:env(safe-area-inset-top);overflow:hidden}
+.mq{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-height:150px;padding:18px 16px 16px}
+.mq h1{font-size:clamp(42px,10vw,56px);position:relative;z-index:1}
+.mq p{margin:0;font-size:14px;opacity:.9;position:relative;z-index:1}
+.mq p b{font-size:17px}
+.rec{position:absolute;right:-70px;top:50%;width:260px;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle,#0e0e10 0 3%,var(--org) 3.5% 33%,#0e0e10 33.5% 36%,transparent 36.5%),repeating-radial-gradient(circle,#0b0b0d 0 2px,#1d1d21 2px 3px);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:spin 9s linear infinite}
+.rec::after{content:"FACE B · 33 ⅓";position:absolute;inset:0;display:grid;place-items:center;padding-top:44%;font:700 11px/1 "Archivo",sans-serif;color:var(--orgink);letter-spacing:.04em}
+@media(min-width:700px){.rec{right:6%;width:300px}}
+@keyframes spin{to{transform:translateY(-50%) rotate(1turn)}}
+.strip{height:6px;background:var(--org)}
+
+.view{padding:18px 0 28px}
+.vh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.vh h2{font-size:clamp(30px,7vw,42px)}
+.vh span{color:var(--mute);font-size:14px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:10px}
+input.in,select.in,textarea.in{height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;font-size:16px;width:100%;color:var(--ink)}
+textarea.in{height:auto;min-height:120px;padding:10px 12px;line-height:1.5}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chip{flex:none;border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:6px 13px;font-size:14px;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grp{font-family:var(--ti);font-size:22px;margin:18px 0 8px;display:flex;align-items:center;gap:10px}
+.grp::after{content:"";flex:1;height:2px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}}
+.card{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.card:focus-visible{outline:3px solid var(--org);outline-offset:3px;border-radius:6px}
+.rf{font-size:11px;font-weight:700;color:var(--org);margin-top:6px;letter-spacing:.04em}
+.ct{font-weight:700;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ca{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.cv{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#222;box-shadow:0 8px 18px -10px rgba(0,0,0,.6)}
+.cv img{width:100%;height:100%;object-fit:cover;display:block}
+.gen{background:linear-gradient(160deg,hsl(var(--h) 62% 46%),hsl(calc(var(--h) + 40) 55% 22%));color:#fff;padding:9%;display:flex;flex-direction:column;justify-content:flex-end}
+.gen .disc{position:absolute;width:78%;aspect-ratio:1;right:-26%;top:-12%;border-radius:50%;background:radial-gradient(circle,hsl(var(--h) 80% 70%) 0 14%,#0c0c0c 14.5% 16%,transparent 16.5%),repeating-radial-gradient(circle,#141414 0 2px,#222 2px 3px)}
+.gen b{font-family:var(--ti);font-weight:400;font-size:clamp(13px,3.8vw,18px);line-height:1.05;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;position:relative}
+.st{font-size:14px;letter-spacing:1px;background:linear-gradient(90deg,var(--org) var(--r),var(--line) var(--r));-webkit-background-clip:text;background-clip:text;color:transparent;width:max-content}
+.price{font-size:12px;color:var(--mute)}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;margin-bottom:18px}
+.empty h3{font-size:28px;margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;font-weight:600;text-decoration:none}
+.btn.p{background:var(--org);color:var(--orgink);border-color:var(--org)}
+.btn.b{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.s{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.status{min-height:24px;font-size:14px;color:var(--mute);margin:10px 0}
+.status.busy::before{content:"";display:inline-block;width:12px;height:12px;border:2px solid var(--org);border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-1px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+.box2{border-top:2px solid var(--line);margin-top:26px;padding-top:18px}
+.box2 h3{font-size:22px;margin-bottom:6px}
+.warn{background:var(--org);color:var(--orgink);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.warn b{display:block;font-family:var(--ti);font-weight:400;font-size:20px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap mq">
+    <span class="rec" aria-hidden="true"></span>
+    <h1>Face B</h1>
+    <p id="kpi">Ton label perso</p>
+  </div>
+  <div class="strip"></div>
+</header>
+
+<main class="wrap">
+  <div class="warn hide" id="needkey" style="margin-top:16px"><b>Branche ta clé Discogs</b>Sans elle, impossible de chercher des disques. <a href="#bilan">Ouvre les réglages</a>.</div>
+
+  <section class="view" id="v-list">
+    <div class="vh"><h2 id="lt">Catalogue</h2><span id="lc"></span></div>
+    <div class="ctl">
+      <input class="in" id="q" type="search" placeholder="Chercher dans mes disques" aria-label="Chercher">
+      <select class="in" id="sort" aria-label="Trier">
+        <option value="added">Dernières entrées</option>
+        <option value="no">N° de référence</option>
+        <option value="artist">Artiste A → Z</option>
+        <option value="year">Année, anciens d'abord</option>
+        <option value="yeard">Année, récents d'abord</option>
+        <option value="genre">Genre</option>
+        <option value="rating">Mieux notés</option>
+        <option value="price">Plus grosses cotes</option>
+      </select>
+    </div>
+    <div class="chips" id="gchips"></div>
+    <div id="list"></div>
+  </section>
+
+<style>
+.scan{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;width:100%;border:0;border-radius:14px;padding:16px;background:var(--blue);color:#fff;text-align:left;margin-bottom:14px}
+.scan svg{width:40px;height:40px}
+.scan b{display:block;font-family:var(--ti);font-weight:400;font-size:22px;line-height:1.1}
+.scan span{font-size:13px;opacity:.85}
+.search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.res{all:unset;cursor:pointer;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1.5px solid var(--line);width:100%}
+.res .cv{width:64px}
+.res h4{font-family:"Archivo",sans-serif;font-weight:700;font-size:16px;line-height:1.25;letter-spacing:0}
+.res p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.res i{font-style:normal;color:var(--mute);font-size:22px}
+.res:focus-visible{outline:3px solid var(--org)}
+.link{background:var(--card);border:1.5px solid var(--org);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+</style>
+  <section class="view hide" id="v-add">
+    <div class="vh"><h2>Nouvelle référence</h2><span>Cherche dans tout Discogs</span></div>
+    <div class="link hide" id="linkbar"></div>
+    <button class="scan" id="scanBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h2v14H3zM7 5h1v14H7zM10 5h2v14h-2zM14 5h1v14h-1zM17 5h1v14h-1zM20 5h1v14h-1z"/></svg><span><b>Scanner le code-barres</b><span>Vise le dos de la pochette avec ta caméra</span></span></button>
+    <form class="search" id="sform">
+      <input class="in" id="sq" type="search" placeholder="Artiste, album, label, référence…" aria-label="Recherche" autocomplete="off">
+      <button class="btn p">Chercher</button>
+    </form>
+    <div class="chips" style="margin-top:10px" id="mode">
+      <button class="chip" data-m="master" aria-pressed="true">Albums</button>
+      <button class="chip" data-m="release" aria-pressed="false">Tous les pressages</button>
+    </div>
+    <div class="status" id="sstat"></div>
+    <div id="results"></div>
+    <div class="row" style="margin-top:12px"><button class="btn s hide" id="more">Plus de résultats</button><button class="btn s" id="manual">Saisir à la main</button></div>
+  </section>
+
+<style>
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.kp div{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px}
+.kp b{display:block;font-family:var(--ti);font-weight:400;font-size:clamp(24px,6.5vw,34px);line-height:1.05}
+.kp span{font-size:13px;color:var(--mute)}
+.kp .hl{background:var(--blue);color:#fff;border-color:var(--blue)}.kp .hl span{color:#d6dcff}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}
+.cols h3{font-size:22px;margin-bottom:10px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.bar i{display:block;height:14px;border-radius:3px;background:var(--org);min-width:3px}
+.bar em{font-style:normal;text-align:right;color:var(--mute)}
+.bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fld{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
+.sw{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:12px 0}
+.sw input{width:22px;height:22px;margin-top:2px;accent-color:var(--blue)}
+</style>
+  <section class="view hide" id="v-box">
+    <div class="vh"><h2>Bilan</h2><span id="who"></span></div>
+    <div class="kp" id="kp"></div>
+    <div class="cols">
+      <div><h3>Par genre</h3><div id="bg"></div></div>
+      <div><h3>Par décennie</h3><div id="bd"></div></div>
+      <div><h3>Les plus grosses cotes</h3><div id="bv"></div></div>
+      <div><h3>Tes classiques</h3><div id="bt"></div></div>
+    </div>
+
+    <div class="box2" id="settings">
+      <h3>Réglages Discogs</h3>
+      <p class="note">Ta clé reste sur ce téléphone, elle n'est envoyée qu'à Discogs. Pour l'obtenir : discogs.com → Paramètres → Développeurs → « Generate new token ».</p>
+      <form class="search" id="kform" style="margin-top:10px">
+        <input class="in" id="token" type="password" placeholder="Colle ta clé Discogs ici" autocomplete="off" aria-label="Clé Discogs">
+        <button class="btn b">Enregistrer</button>
+      </form>
+      <div class="status" id="kstat"></div>
+      <label class="sw"><input type="checkbox" id="mirror"><span>Ajouter aussi chaque disque à ma collection ou ma wantlist Discogs (ça te sert de copie de secours en ligne).</span></label>
+      <div class="row"><button class="btn s" id="impCol">Importer ma collection Discogs</button><button class="btn s" id="impWant">Importer ma wantlist Discogs</button></div>
+      <div class="status" id="istat"></div>
+    </div>
+
+    <div class="box2">
+      <h3>Compléter les fiches</h3>
+      <p class="note">Télécharge pochettes, tracklists, membres et cotes des disques importés. Discogs limite à 60 demandes par minute : ça prend un peu de temps.</p>
+      <div class="row" style="margin-top:10px"><button class="btn b" id="bulk">Compléter les fiches</button><button class="btn s hide" id="bulkStop">Arrêter</button></div>
+      <div class="status" id="bstat"></div>
+    </div>
+
+    <div class="box2">
+      <h3>Sauvegarde</h3>
+      <p class="note">Tes notes, chroniques et tops sont enregistrés sur cet appareil. Télécharge une sauvegarde de temps en temps (fichier .json), et utilise-la pour tout retrouver sur un autre téléphone. Accepte aussi la sauvegarde de l'ancienne version de Face B.</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn s" id="exp">Télécharger la sauvegarde</button>
+        <label class="btn s" style="position:relative">Restaurer un fichier<input type="file" accept=".json,application/json,text/plain" id="impFile" style="position:absolute;inset:0;opacity:0"></label>
+      </div>
+      <details style="margin-top:12px"><summary class="note" style="cursor:pointer;min-height:32px">Ou coller une sauvegarde en texte</summary>
+        <textarea class="in" id="iotxt" style="font:13px/1.4 ui-monospace,monospace;margin-top:8px" placeholder="Colle ici le texte copié depuis l'ancienne version"></textarea>
+        <button class="btn s" id="impTxt" style="margin-top:8px">Restaurer ce texte</button>
+      </details>
+    </div>
+  </section>
+</main>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0e0e10;padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#b9b9c2;text-decoration:none;font-size:12px;font-weight:600;padding:6px 0;border-radius:10px;min-height:52px}
+.nav a svg{width:24px;height:24px}
+.nav a[aria-current=page]{color:var(--orgink);background:var(--org)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:80;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+<nav class="nav">
+  <a href="#catalogue" data-v="catalogue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>Catalogue</a>
+  <a href="#digging" data-v="digging"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Digging</a>
+  <a href="#ajouter" data-v="ajouter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Ajouter</a>
+  <a href="#bilan" data-v="bilan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Bilan</a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.sh-top{background:var(--blue);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 0 20px}
+.sh-in{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px;align-items:end}
+@media(max-width:560px){.sh-in{grid-template-columns:minmax(0,1fr)}.sh-in .cv{max-width:300px;width:100%;margin:0 auto}}
+.x{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.x button{background:rgba(0,0,0,.25);border:0;color:#fff;border-radius:999px;min-height:40px;padding:0 14px;font-weight:600}
+.sh-top h2{font-size:clamp(28px,7vw,46px)}
+.by{font-size:18px;font-weight:600;margin:6px 0 2px}
+.mt{font-size:14px;opacity:.9}
+.gtag{display:inline-block;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:2px 10px;font-size:12px;margin:8px 6px 0 0}
+.addbar{position:sticky;top:0;z-index:2;background:var(--org);color:var(--orgink);padding:10px 0}
+.addbar .row{justify-content:space-between}
+.addbar .btn{border-color:var(--orgink)}
+.addbar .btn.k{background:var(--orgink);color:#fff}
+.sec{padding:20px 0 6px;border-bottom:2px solid var(--line)}
+.sec h3{font-size:24px;margin-bottom:10px}
+.rate{display:flex;gap:2px;align-items:center}
+.rate button{border:0;padding:0;width:46px;height:46px;font-size:38px;line-height:1;background:linear-gradient(90deg,var(--org) var(--f),var(--line) var(--f));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rate span{margin-left:10px;font-family:var(--ti);font-size:24px}
+.trk{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto 44px 44px;align-items:center;gap:4px;border-bottom:1px solid var(--line);min-height:48px;font-size:15px}
+.trk.ro{grid-template-columns:2.6em minmax(0,1fr) auto}
+.trk .p,.trk .d{color:var(--mute);font-size:13px}
+.trk button{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--mute)}
+.trk .hrt[aria-pressed=true]{color:#e0284a}
+.trk .tp b{width:28px;height:28px;border-radius:50%;border:1.5px dashed var(--line);display:grid;place-items:center;font-size:13px}
+.trk .tp[aria-pressed=true] b{background:var(--org);color:var(--orgink);border:0}
+.palm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-bottom:14px}
+.palm div,.ask{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.ask{margin:8px 0}
+.palm small{display:block;color:var(--mute);font-size:12px}
+.palm b{font-size:16px}
+.palm ol{margin:4px 0 0;padding-left:1.3em}
+.txt{white-space:pre-line;max-width:70ch}
+.mem{display:flex;flex-wrap:wrap;gap:6px}
+.mem span{border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.mem span.old{color:var(--mute);border-style:dashed}
+.cred{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:2px 12px;font-size:14px}
+.cred dt{color:var(--mute)}.cred dd{margin:0}
+.vers{all:unset;cursor:pointer;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);width:100%;font-size:14px}
+.vers .cv{width:48px}
+.vers small{color:var(--mute);display:block}
+.dlg{position:fixed;inset:0;z-index:70;background:rgba(5,5,10,.6);display:grid;place-items:center;padding:16px}
+.dlg>div{background:var(--card);border-radius:14px;padding:20px;max-width:380px;width:100%}
+.dlg p{margin:0 0 16px}
+#reader{width:100%;max-width:520px;margin:0 auto;border-radius:12px;overflow:hidden;background:#000}
+</style>
+<div class="sheet hide" id="sheet" role="dialog" aria-modal="true" aria-label="Fiche du disque"></div>
+<div class="dlg hide" id="dlg"><div><p id="dlgT"></p><div class="row"><button class="btn b" id="dlgOk">Supprimer</button><button class="btn" id="dlgNo">Annuler</button></div></div></div>
+<div class="dlg hide" id="scanDlg"><div style="max-width:560px"><h3 style="font-size:22px;margin-bottom:10px">Vise le code-barres</h3><div id="reader"></div><div class="status" id="scanStat">Ouverture de la caméra…</div><button class="btn" id="scanClose">Fermer</button></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
+const GFR={'Rock':'Rock','Electronic':'Électronique','Pop':'Pop','Jazz':'Jazz','Funk / Soul':'Soul / Funk','Hip Hop':'Hip-hop','Classical':'Classique','Reggae':'Reggae','Latin':'Latino','Folk, World, & Country':'Folk / Monde','Blues':'Blues','Stage & Screen':'Musique de film','Non-Music':'Non musical',"Children's":'Enfants','Brass & Military':'Fanfare'};
+const gfr=g=>GFR[g]||g;
+const COND=['','M','NM','VG+','VG','G+','G','P'];
+const eur=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n||0);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+const cleanName=s=>String(s||'').replace(/\s\(\d+\)$/,'').replace(/\*$/,'');
+const dtext=s=>String(s||'').replace(/\[url=[^\]]*\]([^\[]*)\[\/url\]/g,'$1').replace(/\[([alrm])=([^\]]+)\]/g,'$2').replace(/\[[alrm]\d+\]/g,'').replace(/\[\/?[biu]\]/g,'').trim();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- réglages ---------- */
+const CFG='faceb.cfg';
+let cfg={};try{cfg=JSON.parse(localStorage.getItem(CFG)||'{}')}catch(_){}
+const saveCfg=()=>{try{localStorage.setItem(CFG,JSON.stringify(cfg))}catch(_){}};
+
+/* ---------- stockage (IndexedDB, repli localStorage) ---------- */
+const Store={db:null,
+  async open(){try{this.db=await new Promise((ok,ko)=>{const q=indexedDB.open('faceb',1);q.onupgradeneeded=()=>q.result.createObjectStore('recs',{keyPath:'id'});q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})}catch(_){this.db=null}
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}},
+  tx(m){return this.db.transaction('recs',m).objectStore('recs')},
+  async all(){if(!this.db){try{return JSON.parse(localStorage.getItem('faceb.recs')||'[]')}catch(_){return[]}}return new Promise((ok,ko)=>{const q=this.tx('readonly').getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})},
+  put(r){if(!this.db){this.ls();return}try{this.tx('readwrite').put(r)}catch(_){}},
+  del(id){if(!this.db){this.ls();return}try{this.tx('readwrite').delete(id)}catch(_){}},
+  ls(){try{localStorage.setItem('faceb.recs',JSON.stringify(recs))}catch(_){toast('Mémoire pleine : télécharge une sauvegarde')}}
+};
+
+let recs=[];
+const st={view:'catalogue',q:'',sort:'added',genre:'',mode:'master',sq:'',bar:'',page:1,pages:1};
+let sheetCtx=null,stopBulk=false,linkTo=null;
+
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
+const get=id=>recs.find(r=>r.id===id);
+function save(r,quiet){
+  r.upd=Date.now();
+  if(!r.no)r.no=Math.max(0,...recs.map(x=>x.no||0))+1;
+  const i=recs.findIndex(x=>x.id===r.id);if(i<0)recs.push(r);else recs[i]=r;
+  Store.put(r);if(!quiet)render();
+  return r;
+}
+function remove(id){recs=recs.filter(r=>r.id!==id);Store.del(id);render()}
+const ref=r=>r.no?'FB-'+String(r.no).padStart(3,'0'):'';
+
+/* ---------- Discogs ---------- */
+const API='https://api.discogs.com';
+let lastCall=0;
+async function api(path,opt={}){
+  if(!cfg.token)throw {msg:'Ajoute d\'abord ta clé Discogs dans Bilan → Réglages.',nokey:1};
+  const wait=250-(Date.now()-lastCall);if(wait>0)await sleep(wait);lastCall=Date.now();
+  let r;
+  for(let k=0;k<2;k++){
+  const u=(path.startsWith('http')?path:API+path)+(path.includes('?')?'&':'?')+'token='+encodeURIComponent(cfg.token);
+  try{r=await fetch(u,{method:opt.method||'GET',referrerPolicy:'no-referrer',credentials:'omit'})}
+  catch(_){throw {msg:'Discogs ne répond pas : vérifie ta connexion internet.'}}
+  if(r.status===429&&k===0){await sleep(4000);continue}break}
+  if(r.status===401||r.status===403)throw {msg:'Discogs refuse ta clé : vérifie-la dans les réglages.',status:r.status};
+  if(r.status===429)throw {msg:'Discogs demande une pause : réessaie dans une minute.',status:429};
+  if(r.status===404)throw {msg:'Introuvable sur Discogs.',status:404};
+  if(!r.ok)throw {msg:'Erreur Discogs ('+r.status+').',status:r.status};
+  if(r.status===204)return null;
+  const j=await r.json().catch(()=>null);if(j===null&&!opt.method)throw {msg:'Réponse illisible de Discogs, réessaie.'};return j;
+}
+const errMsg=e=>(e&&e.msg)||'Ça n\'a pas marché, réessaie.';
+
+function fromRelease(rel,artist){
+  const arts=(rel.artists||[]).map(a=>cleanName(a.anv||a.name));
+  const lab=(rel.labels||[])[0]||{};
+  const fmts=(rel.formats||[]).map(f=>(+f.qty>1?f.qty+' × ':'')+[f.name,...(f.descriptions||[]),f.text].filter(Boolean).join(', ')).join(' + ');
+  const img=(rel.images||[]).find(i=>i.type==='primary')||(rel.images||[])[0]||{};
+  return {
+    did:rel.id,master:rel.master_id||null,artist:arts.join(' & ')||'Inconnu',artistId:((rel.artists||[])[0]||{}).id||null,
+    title:rel.title||'',year:rel.year||null,released:rel.released_formatted||rel.released||'',
+    label:cleanName(lab.name),catno:lab.catno||'',country:rel.country||'',format:fmts,
+    genres:(rel.genres||[]).map(gfr),styles:rel.styles||[],
+    tracks:(rel.tracklist||[]).filter(t=>t.type_!=='heading').map(t=>({pos:t.position||'',title:t.title||'',dur:t.duration||''})),
+    credits:(rel.extraartists||[]).slice(0,30).map(c=>({name:cleanName(c.anv||c.name),role:c.role||''})),
+    notes:dtext(rel.notes).slice(0,1500),
+    cover:safeUrl(img.uri)||safeUrl(rel.thumb),thumb:safeUrl(img.uri150)||safeUrl(img.uri)||safeUrl(rel.thumb),
+    members:artist&&artist.members?artist.members.map(m=>({name:cleanName(m.name),active:m.active!==false})):[],
+    about:artist?dtext(artist.profile).slice(0,1200):'',
+    community:rel.community&&rel.community.rating?{avg:rel.community.rating.average,count:rel.community.rating.count,have:rel.community.have,want:rel.community.want}:null,
+    priceLowest:rel.lowest_price!=null?Math.round(rel.lowest_price):null,forSale:rel.num_for_sale??null,
+    full:1
+  };
+}
+async function fetchArtist(id){if(!id||id===194)return null;try{return await api('/artists/'+id)}catch(_){return null}}
+async function fetchPrice(did){
+  const out={};
+  try{const s=await api('/marketplace/stats/'+did+'?curr_abbr=EUR');if(s&&s.lowest_price&&s.lowest_price.value!=null){out.priceLowest=Math.round(s.lowest_price.value)}if(s)out.forSale=s.num_for_sale??null}catch(_){}
+  try{const p=await api('/marketplace/price_suggestions/'+did);const v=p&&(p['Very Good Plus (VG+)']||p['Near Mint (NM or M-)']);if(v&&v.value){out.priceSuggest=Math.round(v.value*(v.currency==='EUR'?1:v.currency==='USD'?.92:v.currency==='GBP'?1.17:1))}}catch(_){}
+  out.priceMarket=out.priceSuggest||out.priceLowest||null;out.priceDate=today();
+  return out;
+}
+async function loadRelease(did){
+  const rel=await api('/releases/'+did+'?curr_abbr=EUR');
+  const ar=await fetchArtist(((rel.artists||[])[0]||{}).id);
+  return fromRelease(rel,ar);
+}
+
+/* ---------- pochettes ---------- */
+function cover(r,big){
+  const c=big?(r.cover||r.thumb):(r.thumb||r.cover),u=/^data:image\/(jpeg|png|webp);/.test(c||'')?c:safeUrl(c);
+  if(u)return `<div class="cv"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div>`;
+  return `<div class="cv gen" style="--h:${hue(r.artist+'|'+r.title)}"><span class="disc"></span><b>${esc(r.title||'Sans titre')}</b></div>`;
+}
+const stars=n=>`<span class="st" style="--r:${n*10}%" aria-label="${n/2} sur 5">★★★★★</span>`;
+
+/* ---------- liste ---------- */
+function vis(){
+  const want=st.view==='digging'?'want':'owned',q=st.q.trim().toLowerCase();
+  let a=recs.filter(r=>(r.status||'owned')===want);
+  if(st.genre)a=a.filter(r=>(r.genres||[]).includes(st.genre));
+  if(q)a=a.filter(r=>[r.artist,r.title,r.label,r.catno,r.year,(r.genres||[]).join(' '),(r.styles||[]).join(' '),r.review].join(' ').toLowerCase().includes(q));
+  const A=r=>(r.artist||'').replace(/^(the|les?|la)\s+/i,'').toLowerCase();
+  const P=r=>num(r.priceMarket)||num(r.pricePaid);
+  const S={added:(x,y)=>(y.added||'').localeCompare(x.added||'')||(y.no||0)-(x.no||0),no:(x,y)=>(x.no||0)-(y.no||0),
+    artist:(x,y)=>A(x).localeCompare(A(y),'fr')||(x.year||0)-(y.year||0),
+    year:(x,y)=>(x.year||9999)-(y.year||9999),yeard:(x,y)=>(y.year||0)-(x.year||0),
+    genre:(x,y)=>((x.genres||[])[0]||'~').localeCompare((y.genres||[])[0]||'~','fr')||A(x).localeCompare(A(y),'fr'),
+    rating:(x,y)=>(y.rating||0)-(x.rating||0),price:(x,y)=>P(y)-P(x)};
+  return a.sort(S[st.sort]||S.added);
+}
+function gkey(r){
+  if(st.sort==='artist'){const c=(r.artist||'#').replace(/^(the|les?|la)\s+/i,'').normalize('NFD').charAt(0).toUpperCase();return /[A-Z]/.test(c)?c:'#'}
+  if(st.sort==='year'||st.sort==='yeard')return r.year?`Années ${Math.floor(r.year/10)*10}`:'Année inconnue';
+  if(st.sort==='genre')return (r.genres||[])[0]||'Sans genre';
+  return null;
+}
+function card(r){
+  const p=num(r.priceMarket)||num(r.pricePaid);
+  return `<button class="card" data-id="${esc(r.id)}">${cover(r)}<span class="rf">${ref(r)}</span><span class="ct">${esc(r.title)}</span><span class="ca">${esc(r.artist)}${r.year?' · '+esc(r.year):''}</span>${r.rating?stars(r.rating):''}${st.view==='digging'&&p?`<span class="price">cote ≈ ${eur(p)}</span>`:''}</button>`;
+}
+function renderList(){
+  const want=st.view==='digging';
+  $('#lt').textContent=want?'À dénicher':'Catalogue';
+  const all=recs.filter(r=>(r.status||'owned')===(want?'want':'owned'));
+  const gs=[...new Set(all.flatMap(r=>r.genres||[]))].sort((a,b)=>a.localeCompare(b,'fr'));
+  if(st.genre&&!gs.includes(st.genre))st.genre='';
+  $('#gchips').innerHTML=gs.length>1?[`<button class="chip" data-g="" aria-pressed="${!st.genre}">Tous</button>`,...gs.map(g=>`<button class="chip" data-g="${esc(g)}" aria-pressed="${st.genre===g}">${esc(g)}</button>`)].join(''):'';
+  const a=vis();
+  $('#lc').textContent=all.length?`${a.length} disque${a.length>1?'s':''}${a.length!==all.length?' sur '+all.length:''}`:'';
+  if(!all.length){
+    $('#list').innerHTML=`<div class="empty"><h3>${want?'Rien à dénicher':'Le bac est vide'}</h3><p class="note" style="margin-bottom:14px">${want?'Note ici les disques que tu chasses : leur cote Discogs s\'affiche à côté.':'Fais entrer ta première référence : scanne un code-barres, cherche par nom, ou importe ta collection Discogs depuis le Bilan.'}</p><a class="btn p" href="#ajouter">Nouvelle référence</a></div>`;
+    return;
+  }
+  if(!a.length){$('#list').innerHTML=`<p class="note">Aucun disque ne correspond.</p>`;return}
+  let h='',cur=null,buf=[];
+  const flush=()=>{if(buf.length)h+=`<div class="grid">${buf.join('')}</div>`;buf=[]};
+  for(const r of a){const k=gkey(r);if(k!==null&&k!==cur){flush();cur=k;h+=`<div class="grp">${esc(k)}</div>`}buf.push(card(r))}
+  flush();$('#list').innerHTML=h;
+}
+function kpi(){
+  const own=recs.filter(r=>(r.status||'owned')==='owned');
+  const spent=own.reduce((s,r)=>s+num(r.pricePaid),0);
+  $('#kpi').innerHTML=own.length?`<b>${own.length}</b> référence${own.length>1?'s':''} au catalogue<br>${eur(spent)} investis`:'Ton label perso';
+  $('#needkey').classList.toggle('hide',!!cfg.token||st.view==='bilan');
+}
+
+/* ---------- bilan ---------- */
+function bars(el,rows,fmt){
+  const m=Math.max(1,...rows.map(r=>r[1]));
+  $(el).innerHTML=rows.length?rows.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${v/m*100}%"></i><em>${esc(fmt?fmt(v):v)}</em></div>`).join(''):'<p class="note">Pas encore de données.</p>';
+}
+function renderBox(){
+  const own=recs.filter(r=>(r.status||'owned')==='owned'),want=recs.filter(r=>r.status==='want');
+  const P=r=>num(r.priceMarket)||num(r.pricePaid);
+  const spent=own.reduce((s,r)=>s+num(r.pricePaid),0),val=own.reduce((s,r)=>s+P(r),0);
+  const rated=own.filter(r=>r.rating),avg=rated.length?rated.reduce((s,r)=>s+r.rating,0)/rated.length/2:0;
+  const wv=want.reduce((s,r)=>s+num(r.priceMarket),0),diff=val-spent;
+  $('#kp').innerHTML=[
+    ['hl',eur(spent),'investis en vinyles'],['',eur(val),'cote totale du catalogue'],
+    ['',(diff>=0?'+':'')+eur(diff),diff>=0?'de plus-value sur la cote':'sous la cote du marché'],
+    ['',own.length,'références au catalogue'],['',avg?avg.toFixed(1).replace('.',',')+' / 5':'–','note moyenne'],['',eur(wv),`pour tout dénicher (${want.length} disques)`]
+  ].map(([c,b,s])=>`<div class="${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const cnt=(arr,f)=>{const m={};arr.forEach(r=>f(r).forEach(k=>m[k]=(m[k]||0)+1));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  bars('#bg',cnt(own,r=>(r.genres||[]).length?r.genres:['Sans genre']).slice(0,10));
+  bars('#bd',cnt(own,r=>r.year?[`${Math.floor(r.year/10)*10}s`]:[]).sort((a,b)=>a[0].localeCompare(b[0])));
+  bars('#bv',own.map(r=>[r.artist+' – '+r.title,P(r)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,6),eur);
+  bars('#bt',[...rated].sort((a,b)=>b.rating-a.rating||(b.upd||0)-(a.upd||0)).slice(0,6).map(r=>[r.artist+' – '+r.title,r.rating/2]),v=>String(v).replace('.',',')+' ★');
+  $('#who').textContent=cfg.user?'Connecté à Discogs : '+cfg.user:'Pas encore connecté à Discogs';
+  $('#mirror').checked=!!cfg.mirror;
+  $('#token').placeholder=cfg.token?'Clé enregistrée ••••••'+cfg.token.slice(-4):'Colle ta clé Discogs ici';
+}
+
+/* ---------- routage ---------- */
+const VIEWS={catalogue:'v-list',digging:'v-list',ajouter:'v-add',bilan:'v-box'};
+function route(){
+  const h=location.hash.slice(1),v=VIEWS[h]?h:'catalogue';st.view=v;
+  for(const id of ['v-list','v-add','v-box'])$('#'+id).classList.toggle('hide',VIEWS[v]!==id);
+  document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v!=='ajouter')setLink(null);
+  render();window.scrollTo(0,0);
+}
+function render(){kpi();if(st.view==='bilan')renderBox();else if(st.view!=='ajouter')renderList();if(sheetCtx)renderSheet(true)}
+
+/* ---------- recherche ---------- */
+function setStat(el,t,b){const s=$(el);s.textContent=t;s.classList.toggle('busy',!!b)}
+function setLink(id){
+  linkTo=id;const r=id&&get(id);
+  $('#linkbar').classList.toggle('hide',!r);
+  if(r){$('#linkbar').innerHTML=`Tu cherches la fiche Discogs de <b>${esc(r.artist)} – ${esc(r.title)}</b>. Choisis le bon pressage puis touche « Associer ». <button class="chip" id="unlink" style="margin-left:6px">Annuler</button>`;$('#sq').value=[r.artist,r.title].filter(Boolean).join(' ')}
+}
+function resRow(x,i){
+  const [a,...t]=String(x.title||'').split(' - ');
+  const title=x.type==='master'||x.type==='release'?(t.join(' - ')||a):x.title;
+  const artist=t.length?cleanName(a):'';
+  const meta=[x.year,x.type==='release'?[(x.label||[])[0],x.catno,x.country].filter(Boolean).join(' · '):'',x.type==='master'?'Album':((x.format||[]).slice(0,3).join(', '))].filter(Boolean).join(' · ');
+  return `<button class="res" data-i="${i}">${cover({thumb:safeUrl(x.thumb||x.cover_image),artist,title})}<span><h4>${esc(title)}</h4><p>${esc(artist)}</p><p>${esc(meta)}</p></span><i>›</i></button>`;
+}
+let results=[];
+async function doSearch(page){
+  if(!st.sq&&!st.bar)return;
+  st.page=page||1;
+  if(st.page===1){results=[];$('#results').innerHTML=''}
+  setStat('#sstat',st.bar?`Code-barres ${st.bar} : recherche…`:'Fouille dans les bacs de Discogs…',1);$('#more').classList.add('hide');
+  const type=st.bar?'release':st.mode;
+  const p=new URLSearchParams({type,format:'Vinyl',per_page:'30',page:String(st.page)});
+  if(st.bar)p.set('barcode',st.bar);else p.set('q',st.sq);
+  try{
+    let d=await api('/database/search?'+p);
+    if(st.bar&&!(d.results||[]).length){p.delete('format');d=await api('/database/search?'+p)}
+    const start=results.length;results=results.concat(d.results||[]);
+    $('#results').insertAdjacentHTML('beforeend',(d.results||[]).map((x,i)=>resRow(x,start+i)).join(''));
+    st.pages=(d.pagination||{}).pages||1;
+    const tot=(d.pagination||{}).items||results.length;
+    setStat('#sstat',results.length?`${tot.toLocaleString('fr-FR')} résultat${tot>1?'s':''}. Touche un disque pour voir sa fiche.`:(st.bar?'Ce code-barres n\'est pas sur Discogs. Essaie par le nom.':'Rien trouvé. Essaie avec moins de mots, ou « Tous les pressages ».'));
+    $('#more').classList.toggle('hide',st.page>=st.pages);
+  }catch(e){setStat('#sstat',errMsg(e))}
+}
+$('#sform').addEventListener('submit',e=>{e.preventDefault();const q=$('#sq').value.trim();if(!q)return;$('#sq').blur();st.sq=q;st.bar='';doSearch(1)});
+$('#more').addEventListener('click',()=>doSearch(st.page+1));
+$('#mode').addEventListener('click',e=>{const c=e.target.closest('[data-m]');if(!c)return;st.mode=c.dataset.m;document.querySelectorAll('#mode .chip').forEach(b=>b.setAttribute('aria-pressed',b===c));if(st.sq&&!st.bar)doSearch(1)});
+$('#results').addEventListener('click',e=>{const b=e.target.closest('.res');if(!b)return;const x=results[+b.dataset.i];if(!x)return;openPreview(x.type==='master'?'master':'release',x.id)});
+$('#linkbar').addEventListener('click',e=>{if(e.target.id==='unlink')setLink(null)});
+$('#manual').addEventListener('click',()=>{const r=save({id:'m'+Date.now().toString(36),status:'owned',artist:'',title:'',genres:[],tracks:[],top:[],fav:null,rating:0,review:'',added:today()});openSheet(r.id,true)});
+
+/* ---------- scanner ---------- */
+let scanner=null;
+function loadLib(){return new Promise((ok,ko)=>{if(window.Html5Qrcode)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function closeScan(){$('#scanDlg').classList.add('hide');if(scanner){try{await scanner.stop()}catch(_){}try{scanner.clear()}catch(_){}scanner=null}}
+$('#scanClose').addEventListener('click',closeScan);
+$('#scanBtn').addEventListener('click',async()=>{
+  if(!cfg.token){toast('Ajoute d\'abord ta clé Discogs dans le Bilan');return}
+  $('#scanDlg').classList.remove('hide');setStat('#scanStat','Ouverture de la caméra…',1);
+  try{
+    await loadLib();
+    const F=Html5QrcodeSupportedFormats;
+    scanner=new Html5Qrcode('reader',{formatsToSupport:[F.EAN_13,F.UPC_A,F.EAN_8,F.UPC_E],useBarCodeDetectorIfSupported:true,verbose:false});
+    await scanner.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.floor(w*.85),height:Math.floor(Math.min(h,w)*.4)})},txt=>{
+      const code=String(txt).replace(/\D/g,'');if(!code)return;
+      closeScan();if(navigator.vibrate)navigator.vibrate(60);
+      st.bar=code;st.sq='';$('#sq').value='';doSearch(1);
+    },()=>{});
+    setStat('#scanStat','Place le code-barres dans le cadre, bien éclairé.');
+  }catch(e){setStat('#scanStat','Caméra indisponible : autorise l\'accès à la caméra pour ce site, ou tape les chiffres du code-barres dans la recherche.')}
+});
+
+/* ---------- fiches ---------- */
+async function openPreview(kind,id){
+  sheetCtx={kind,id,data:null,loading:true};
+  showSheet();renderSheet();
+  try{
+    if(kind==='master'){
+      const m=await api('/masters/'+id);
+      const ar=await fetchArtist(((m.artists||[])[0]||{}).id);
+      const base=fromRelease({...m,id:null,labels:[],formats:[]},ar);
+      let versions=[];
+      try{const v=await api('/masters/'+id+'/versions?format=Vinyl&per_page=60&sort=released&sort_order=asc');versions=v.versions||[]}catch(_){}
+      if(sheetCtx&&sheetCtx.id===id)sheetCtx={...sheetCtx,data:{...base,master:id,mainRelease:m.main_release},versions,loading:false};
+    }else{
+      const d=await loadRelease(id);
+      if(sheetCtx&&sheetCtx.id===id){sheetCtx={...sheetCtx,data:d,loading:false};renderSheet(true);
+        const p=await fetchPrice(id);if(sheetCtx&&sheetCtx.id===id)sheetCtx.data={...sheetCtx.data,...p};}
+    }
+  }catch(e){if(sheetCtx&&sheetCtx.id===id){sheetCtx.loading=false;sheetCtx.err=errMsg(e)}}
+  if(sheetCtx&&sheetCtx.id===id)renderSheet(true);
+}
+function openSheet(id,edit){sheetCtx={kind:'rec',id,edit};showSheet();renderSheet();const r=get(id);if(r&&r.did&&!r.full&&cfg.token)completeOne(id)}
+function showSheet(){$('#sheet').classList.remove('hide');document.body.style.overflow='hidden';$('#sheet').scrollTop=0}
+function closeSheet(){sheetCtx=null;$('#sheet').classList.add('hide');document.body.style.overflow='';render()}
+const busy=new Set();
+async function completeOne(id,priceOnly){
+  const r=get(id);if(!r||!r.did||busy.has(id))return;
+  busy.add(id);if(sheetCtx&&sheetCtx.id===id)renderSheet(true);
+  try{
+    let n={...r};
+    if(!priceOnly){const d=await loadRelease(r.did);for(const k in d){if(d[k]!=null&&d[k]!==''&&!(Array.isArray(d[k])&&!d[k].length))n[k]=d[k]}}
+    const p=await fetchPrice(r.did);n={...n,...p};
+    const cur=get(id);if(cur)save({...n,rating:cur.rating,review:cur.review,top:cur.top,fav:cur.fav,pricePaid:cur.pricePaid,status:cur.status,added:cur.added,no:cur.no,listened:cur.listened,condition:cur.condition},true);
+  }catch(e){toast(errMsg(e));if(e&&e.status===429)stopBulk=true}
+  finally{busy.delete(id);render()}
+}
+
+function trackRows(r,editable){
+  const tr=r.tracks||[],top=r.top||[];
+  return tr.map((t,i)=>{
+    if(!editable)return `<div class="trk ro"><span class="p">${esc(t.pos)}</span><span>${esc(t.title)}</span><span class="d">${esc(t.dur)}</span></div>`;
+    const k=top.indexOf(i);
+    return `<div class="trk"><span class="p">${esc(t.pos)}</span><span>${esc(t.title)}</span><span class="d">${esc(t.dur)}</span><button class="tp" data-top="${i}" aria-pressed="${k>=0}" aria-label="Mes charts"><b>${k>=0?k+1:'+'}</b></button><button class="hrt" data-fav="${i}" aria-pressed="${r.fav===i}" aria-label="Mon single"><svg width="22" height="22" viewBox="0 0 24 24" fill="${r.fav===i?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.2 3.3 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.7 0 6 3.7 4.5 7.3C19.5 16.4 12 21 12 21z"/></svg></button></div>`}).join('');
+}
+function infoSecs(r){
+  let h='';
+  if(r.members&&r.members.length)h+=`<div class="sec"><h3>Le groupe</h3><div class="mem">${r.members.map(m=>`<span class="${m.active?'':'old'}">${esc(m.name)}</span>`).join('')}</div>${r.members.some(m=>!m.active)?'<p class="note">En pointillés : anciens membres.</p>':''}</div>`;
+  if(r.about)h+=`<div class="sec"><h3>L'artiste</h3><p class="txt">${esc(r.about)}</p></div>`;
+  if(r.notes)h+=`<div class="sec"><h3>Notes de pochette</h3><p class="txt">${esc(r.notes)}</p></div>`;
+  if(r.credits&&r.credits.length)h+=`<div class="sec"><h3>Crédits</h3><dl class="cred">${r.credits.map(c=>`<dt>${esc(c.role)}</dt><dd>${esc(c.name)}</dd>`).join('')}</dl></div>`;
+  return h;
+}
+function head(r,left,right){
+  const tags=(r.genres||[]).concat(r.styles||[]).slice(0,6);
+  return `<div class="sh-top"><div class="wrap"><div class="x">${left}${right||''}</div><div class="sh-in">
+    <div>${cover(r,1)}</div>
+    <div><h2>${esc(r.title||'Sans titre')}</h2><div class="by">${esc(r.artist)}</div>
+    <div class="mt">${esc([r.no?ref(r):'',r.released||r.year,r.label,r.catno,r.country].filter(Boolean).join(' · '))}</div>
+    ${r.format?`<div class="mt">${esc(r.format)}</div>`:''}
+    <div>${tags.map(g=>`<span class="gtag">${esc(g)}</span>`).join('')}</div>
+    ${r.community&&r.community.count?`<div class="mt" style="margin-top:8px">Communauté Discogs : ${esc(String(r.community.avg).replace('.',','))} / 5 (${esc(r.community.count)} votes) · ${esc(r.community.have)} l'ont · ${esc(r.community.want)} le cherchent</div>`:''}
+    </div></div></div></div>`;
+}
+function priceBox(r){
+  const lines=[];
+  if(r.priceSuggest)lines.push(`Prix conseillé Discogs (VG+) : <b>${eur(r.priceSuggest)}</b>`);
+  if(r.priceLowest!=null)lines.push(`Moins cher en vente : <b>${eur(r.priceLowest)}</b>${r.forSale!=null?` · ${esc(r.forSale)} exemplaire${r.forSale>1?'s':''} en vente`:''}`);
+  return lines.length?lines.join('<br>'):'Pas de prix Discogs pour ce pressage.';
+}
+function renderSheet(keep){
+  const sh=$('#sheet');if(!sheetCtx)return;
+  if(keep&&sh.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  const y=sh.scrollTop;
+  sh.innerHTML=sheetCtx.kind==='rec'?recSheet():previewSheet();
+  if(keep)sh.scrollTop=y;
+}
+function previewSheet(){
+  const c=sheetCtx,d=c.data;
+  const back=`<button data-a="close">← Retour</button>`;
+  if(!d)return `<div class="sh-top"><div class="wrap"><div class="x">${back}</div><div class="status ${c.loading?'busy':''}" style="color:#fff">${esc(c.loading?'Ouverture de la fiche Discogs…':c.err||'')}</div></div></div>`;
+  const have=d.did&&recs.find(r=>r.did===d.did);
+  let bar='';
+  if(c.kind==='release'){
+    bar=`<div class="addbar"><div class="wrap row">${have?`<span>Déjà dans ${have.status==='want'?'ta liste de digging':'ton catalogue'} (${esc(ref(have))})</span><button class="btn s k" data-a="openrec">Voir ma fiche</button>`:linkTo?`<span>Associer ce pressage à ta fiche</span><button class="btn s k" data-a="link">Associer</button>`:`<span style="font-weight:600">Ce pressage</span><span class="row"><button class="btn s k" data-a="add" data-to="owned">+ Catalogue</button><button class="btn s" data-a="add" data-to="want">+ À dénicher</button></span>`}</div></div>`;
+  }
+  const vers=c.kind==='master'?`<div class="sec"><h3>Les pressages vinyle (${(c.versions||[]).length})</h3><p class="note" style="margin-bottom:8px">Choisis le tien : chaque édition a sa pochette, son label et sa cote.</p>${(c.versions||[]).map(v=>`<button class="vers" data-rel="${esc(v.id)}">${cover({thumb:safeUrl(v.thumb),artist:'',title:v.title})}<span><b>${esc([v.released,v.country].filter(Boolean).join(' · ')||'Date inconnue')}</b><small>${esc([v.label,v.catno].filter(Boolean).join(' · '))}</small><small>${esc(v.format||'')}</small></span><span>›</span></button>`).join('')||'<p class="note">Aucun pressage vinyle listé.</p>'}</div>`:'';
+  return head(d,back)+bar+`<div class="wrap">
+    ${c.kind==='release'?`<div class="sec"><h3>Cote</h3><div class="ask">${priceBox(d)}</div></div>`:''}
+    ${vers}
+    <div class="sec"><h3>Tracklist</h3>${trackRows(d,false)||'<p class="note">Pas de tracklist sur Discogs.</p>'}</div>
+    ${infoSecs(d)}
+    ${d.did?`<p class="note" style="margin:16px 0"><a href="https://www.discogs.com/release/${esc(d.did)}" target="_blank" rel="noopener">Voir sur Discogs</a></p>`:''}
+  </div>`;
+}
+function recSheet(){
+  const r=get(sheetCtx.id);if(!r){setTimeout(closeSheet);return ''}
+  const want=r.status==='want',tr=r.tracks||[],top=r.top||[],load=busy.has(r.id);
+  const tname=i=>tr[i]?tr[i].title:'';
+  return head(r,`<button data-a="close">← Retour</button>`,`<button data-a="move">${want?'Je l\'ai ! → Catalogue':'→ À dénicher'}</button>`)+`
+  <div class="wrap">
+    ${load?`<div class="status busy">Discogs envoie la fiche : pochette, tracklist, cote…</div>`:''}
+    ${!r.did?`<div class="ask" style="margin-top:16px"><p class="note" style="margin:0 0 10px">Ce disque n'est pas encore relié à Discogs : pas de vraie pochette ni de cote.</p><button class="btn b s" data-a="findlink">Trouver sur Discogs</button></div>`:''}
+    <div class="sec"><h3>${want?'Envie':'Ma note'}</h3>
+      <div class="rate">${[1,2,3,4,5].map(i=>{const f=Math.max(0,Math.min(2,(r.rating||0)-(i-1)*2))*50;return `<button data-star="${i}" style="--f:${f}%" aria-label="${i} étoile${i>1?'s':''}">★</button>`}).join('')}<span>${r.rating?String(r.rating/2).replace('.',','):''}</span></div>
+      <p class="note">Touche une étoile, retouche-la pour une demi-étoile.${r.rating?' <button class="chip" data-a="unrate" style="min-height:30px">Effacer</button>':''}</p>
+      <label class="fld" style="margin:14px 0">${want?'Pourquoi tu le chasses':'Ma chronique'}<textarea class="in" data-f="review" placeholder="${want?'Entendu où, pressage visé…':'Ce que ce disque te fait, la meilleure face, le moment pour l\'écouter…'}">${esc(r.review)}</textarea></label>
+      <div class="g2" style="margin-bottom:16px">
+        ${want?'':`<label class="fld">Dernière écoute<input class="in" type="date" data-f="listened" value="${esc(r.listened||'')}"></label>`}
+        <label class="fld">${want?'Sur la liste depuis':'Entré au catalogue le'}<input class="in" type="date" data-f="added" value="${esc(r.added||'')}"></label>
+      </div>
+    </div>
+    <div class="sec"><h3>Tracklist</h3>
+      ${tr.length?`<div class="palm"><div><small>Le single · mon morceau préféré</small><b>${r.fav!=null&&tr[r.fav]?esc(tname(r.fav)):'Touche le cœur d\'un morceau'}</b></div><div><small>Mes charts · top 3 de l'album</small>${top.length?`<ol>${top.map(i=>`<li>${esc(tname(i))}</li>`).join('')}</ol>`:'<b>Touche les numéros</b>'}</div></div>${trackRows(r,true)}`:`<p class="note">Pas encore de tracklist.</p>`}
+    </div>
+    <div class="sec"><h3>Cote</h3>
+      <div class="g2">
+        ${want?'':`<label class="fld">Prix d'achat (€)<input class="in" inputmode="decimal" data-f="pricePaid" value="${esc(r.pricePaid??'')}" placeholder="0"></label>`}
+        <label class="fld">Cote retenue (€)<input class="in" inputmode="decimal" data-f="priceMarket" value="${esc(r.priceMarket??'')}" placeholder="—"></label>
+        ${want?'':`<label class="fld">État du disque<select class="in" data-f="condition">${COND.map(c=>`<option ${r.condition===c?'selected':''} value="${c}">${c||'—'}</option>`).join('')}</select></label>`}
+      </div>
+      ${r.did?`<div class="ask">${priceBox(r)}${r.priceDate?`<p class="note">Relevé le ${esc(r.priceDate.split('-').reverse().join('/'))}.</p>`:''}<button class="btn s" data-a="price" ${load?'disabled':''} style="margin-top:8px">Actualiser la cote</button></div>`:''}
+    </div>
+    ${infoSecs(r)}
+    <details class="sec" ${sheetCtx.edit?'open':''}><summary style="font-family:var(--ti);font-size:22px;cursor:pointer;min-height:44px">Fiche technique</summary>
+      <div class="g2" style="margin:10px 0">
+        ${[['artist','Artiste'],['title','Album'],['year','Année'],['label','Label'],['catno','Référence'],['country','Pays'],['format','Format']].map(([k,l])=>`<label class="fld">${l}<input class="in" data-f="${k}" value="${esc(r[k]??'')}" ${k==='year'?'inputmode="numeric"':''}></label>`).join('')}
+        <label class="fld">Genres (séparés par des virgules)<input class="in" data-f="genres" value="${esc((r.genres||[]).join(', '))}"></label>
+      </div>
+      <div class="row" style="margin-bottom:16px">${r.did?`<a class="btn s" href="https://www.discogs.com/release/${esc(r.did)}" target="_blank" rel="noopener">Voir sur Discogs</a><button class="btn s" data-a="refetch">Recharger depuis Discogs</button>`:''}<button class="btn s" data-a="del" style="border-color:#c0283c;color:#c0283c">Supprimer ce disque</button></div>
+    </details>
+  </div>`;
+}
+function newRec(d,status){
+  return {...d,id:'d'+d.did+'-'+Date.now().toString(36),status,top:[],fav:null,rating:0,review:'',added:today()};
+}
+async function mirror(r){
+  if(!cfg.mirror||!cfg.user||!r.did)return;
+  try{
+    if(r.status==='want')await api(`/users/${encodeURIComponent(cfg.user)}/wants/${r.did}`,{method:'PUT'});
+    else await api(`/users/${encodeURIComponent(cfg.user)}/collection/folders/1/releases/${r.did}`,{method:'POST'});
+  }catch(e){toast('Ajouté ici, mais pas sur Discogs : '+errMsg(e))}
+}
+$('#sheet').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||!sheetCtx)return;
+  const a=t.dataset.a;
+  if(a==='close'){if(sheetCtx.parent){const p=sheetCtx.parent;sheetCtx=p;renderSheet();$('#sheet').scrollTop=0;return}return closeSheet()}
+  if(t.dataset.rel){const parent=sheetCtx;openPreview('release',+t.dataset.rel).then(()=>{});sheetCtx.parent=parent;return}
+  if(sheetCtx.kind!=='rec'){
+    const d=sheetCtx.data;if(!d)return;
+    if(a==='add'){const r=save(newRec(d,t.dataset.to));toast(t.dataset.to==='want'?'Ajouté à ta liste de digging':'Entré au catalogue · '+ref(r));mirror(r);openSheet(r.id);return}
+    if(a==='openrec'){const h=recs.find(r=>r.did===d.did);if(h)openSheet(h.id);return}
+    if(a==='link'){const r=get(linkTo);if(!r)return;const n=save({...r,...d,id:r.id,no:r.no,status:r.status,added:r.added,rating:r.rating,review:r.review,pricePaid:r.pricePaid,top:[],fav:null});setLink(null);toast('Fiche associée à Discogs');openSheet(n.id);return}
+    return;
+  }
+  const r=get(sheetCtx.id);if(!r)return;
+  if(a==='move'){const n={...r,status:r.status==='want'?'owned':'want'};if(n.status==='owned')n.added=today();save(n);mirror(n);toast(n.status==='owned'?'Entré au catalogue':'Renvoyé dans la liste de digging');return}
+  if(a==='price')return completeOne(r.id,true);
+  if(a==='refetch')return completeOne(r.id);
+  if(a==='findlink'){const id=r.id;closeSheet();location.hash='#ajouter';setTimeout(()=>{setLink(id);st.sq=$('#sq').value;st.bar='';doSearch(1)},50);return}
+  if(a==='unrate')return save({...r,rating:0});
+  if(a==='del'){$('#dlgT').textContent=`Supprimer « ${r.title||'ce disque'} » de Face B ? Sa note, sa chronique et ses prix seront perdus.`;$('#dlg').classList.remove('hide');$('#dlgOk').focus();return}
+  if(t.dataset.star){const i=+t.dataset.star;return save({...r,rating:r.rating===i*2?i*2-1:i*2})}
+  if(t.dataset.fav){const i=+t.dataset.fav;return save({...r,fav:r.fav===i?null:i})}
+  if(t.dataset.top){const i=+t.dataset.top;let tp=[...(r.top||[])];if(tp.includes(i))tp=tp.filter(x=>x!==i);else if(tp.length<3)tp.push(i);else{toast('Tes charts sont pleins : retire un morceau d\'abord');return}return save({...r,top:tp})}
+});
+$('#sheet').addEventListener('change',e=>{
+  if(!sheetCtx||sheetCtx.kind!=='rec')return;
+  const r=get(sheetCtx.id),el=e.target,k=el.dataset.f;if(!r||!k)return;
+  let v=el.value;
+  if(k==='year')v=parseInt(v)||null;
+  if(k==='pricePaid'||k==='priceMarket')v=v.trim()===''?null:num(v);
+  if(k==='genres')v=v.split(',').map(s=>s.trim()).filter(Boolean);
+  el.blur();save({...r,[k]:v});
+});
+$('#dlgNo').addEventListener('click',()=>$('#dlg').classList.add('hide'));
+$('#dlgOk').addEventListener('click',()=>{$('#dlg').classList.add('hide');const id=sheetCtx&&sheetCtx.id;closeSheet();if(id){remove(id);toast('Disque supprimé')}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#scanDlg').classList.contains('hide'))closeScan();else if(!$('#dlg').classList.contains('hide'))$('#dlg').classList.add('hide');else if(sheetCtx)closeSheet()});
+
+/* ---------- liste : événements ---------- */
+$('#list').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openSheet(c.dataset.id)});
+$('#gchips').addEventListener('click',e=>{const c=e.target.closest('[data-g]');if(!c)return;st.genre=c.dataset.g;renderList()});
+$('#q').addEventListener('input',e=>{st.q=e.target.value;renderList()});
+$('#sort').addEventListener('change',e=>{st.sort=e.target.value;cfg.sort=st.sort;saveCfg();renderList()});
+if(cfg.sort){st.sort=cfg.sort;$('#sort').value=cfg.sort}
+
+/* ---------- réglages : actions ---------- */
+$('#kform').addEventListener('submit',async e=>{
+  e.preventDefault();const t=$('#token').value.trim();if(!t)return;
+  const old=cfg.token;cfg.token=t;setStat('#kstat','Vérification auprès de Discogs…',1);
+  try{const me=await api('/oauth/identity');cfg.user=me.username;saveCfg();$('#token').value='';setStat('#kstat','Clé validée. Bienvenue '+me.username+' !');render()}
+  catch(err){console.error(err);cfg.token=old;setStat('#kstat',errMsg(err))}
+});
+$('#mirror').addEventListener('change',e=>{cfg.mirror=e.target.checked;saveCfg()});
+async function importDiscogs(kind){
+  if(!cfg.user){setStat('#istat','Enregistre d\'abord ta clé Discogs.');return}
+  const to=kind==='wants'?'want':'owned',seen=new Set(recs.map(r=>r.did).filter(Boolean));
+  let page=1,pages=1,n=0;
+  try{
+    do{
+      setStat('#istat',`Import en cours, page ${page}/${pages}…`,1);
+      const path=kind==='wants'?`/users/${encodeURIComponent(cfg.user)}/wants?per_page=100&page=${page}`:`/users/${encodeURIComponent(cfg.user)}/collection/folders/0/releases?per_page=100&page=${page}&sort=added&sort_order=asc`;
+      const d=await api(path);pages=(d.pagination||{}).pages||1;
+      for(const it of (d.releases||d.wants||[])){
+        const b=it.basic_information||{};if(!b.id||seen.has(b.id))continue;seen.add(b.id);
+        const lab=(b.labels||[])[0]||{};
+        save({id:'d'+b.id+'-'+Date.now().toString(36)+n,did:b.id,master:b.master_id||null,status:to,artist:(b.artists||[]).map(a=>cleanName(a.anv||a.name)).join(' & '),title:b.title||'',year:b.year||null,label:cleanName(lab.name),catno:lab.catno||'',format:(b.formats||[]).map(f=>[f.name,...(f.descriptions||[])].join(', ')).join(' + '),genres:(b.genres||[]).map(gfr),styles:b.styles||[],cover:safeUrl(b.cover_image),thumb:safeUrl(b.thumb),rating:(it.rating||0)*2,added:String(it.date_added||'').slice(0,10)||today(),tracks:[],top:[],fav:null,review:''},true);n++;
+      }
+      page++;
+    }while(page<=pages);
+    render();setStat('#istat',n?`${n} disque${n>1?'s':''} importé${n>1?'s':''}. Les tracklists et cotes se chargent quand tu ouvres une fiche, ou d'un coup avec « Compléter les fiches ».`:'Rien de nouveau à importer.');
+  }catch(e){render();setStat('#istat',`${n} importé${n>1?'s':''} avant l'arrêt. `+errMsg(e))}
+}
+$('#impCol').addEventListener('click',()=>importDiscogs('collection'));
+$('#impWant').addEventListener('click',()=>importDiscogs('wants'));
+$('#bulk').addEventListener('click',async()=>{
+  const todo=recs.filter(r=>r.did&&!r.full);
+  if(!todo.length){setStat('#bstat',recs.some(r=>!r.did)?'Toutes les fiches reliées à Discogs sont complètes. Les disques saisis à la main ont un bouton « Trouver sur Discogs ».':'Toutes les fiches sont complètes.');return}
+  stopBulk=false;$('#bulkStop').classList.remove('hide');$('#bulk').disabled=true;
+  let i=0;for(const r of todo){if(stopBulk)break;i++;setStat('#bstat',`${i} / ${todo.length} · ${r.artist} – ${r.title}`,1);await completeOne(r.id)}
+  $('#bulkStop').classList.add('hide');$('#bulk').disabled=false;setStat('#bstat',stopBulk?`Arrêté après ${i} fiche${i>1?'s':''}.`:`${i} fiche${i>1?'s':''} complétée${i>1?'s':''}.`);
+});
+$('#bulkStop').addEventListener('click',()=>{stopBulk=true});
+
+/* ---------- sauvegarde ---------- */
+$('#exp').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify({app:'faceb',v:2,date:today(),records:recs},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='faceb-sauvegarde-'+today()+'.json';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Sauvegarde téléchargée');
+});
+function restore(txt){
+  try{
+    const d=JSON.parse(txt);const list=(Array.isArray(d)?d:d.records||[]).filter(r=>r&&r.id);let n=0;
+    for(const r of list){if(get(r.id))continue;const x={...r};if(x.cover&&!/^https:\/\/|^data:image\//.test(x.cover))x.cover='';save(x,true);n++}
+    render();toast(n?`${n} disque${n>1?'s':''} restauré${n>1?'s':''}`:'Rien de nouveau à restaurer');
+  }catch(_){toast('Ce n\'est pas une sauvegarde Face B')}
+}
+$('#impFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)restore(await f.text())});
+$('#impTxt').addEventListener('click',()=>restore($('#iotxt').value));
+
+/* ---------- démarrage ---------- */
+window.addEventListener('hashchange',route);
+(async()=>{await Store.open();try{recs=await Store.all()}catch(_){recs=[]}route()})();
+}
+</script>
+</body>
+</html>
