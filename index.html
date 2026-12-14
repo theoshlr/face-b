@@ -270,6 +270,26 @@ textarea.in{height:auto;min-height:120px;padding:10px 12px;line-height:1.5}
 .dlg>div{background:var(--card);border-radius:14px;padding:20px;max-width:380px;width:100%}
 .dlg p{margin:0 0 16px}
 
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.ph{all:unset;cursor:pointer;flex:none;width:118px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;position:relative}
+.ph img{width:118px;height:118px;object-fit:cover;border-radius:8px;display:block;background:#222}
+.ph span{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal.sm .ph,.gal.sm .ph img{width:84px;height:84px}
+.ph.add{height:118px;border:2px dashed var(--line);border-radius:8px;align-items:center;justify-content:center;text-align:center}
+.ph.add b{font-size:32px;line-height:1;color:var(--org)}
+.ph.add input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ph:focus-visible{outline:3px solid var(--org);outline-offset:2px;border-radius:8px}
+.viewer{position:fixed;inset:0;z-index:90;background:#050507;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.vtop{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+.vtop button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;min-height:40px;padding:0 16px;font-weight:600}
+.vsc{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.vsc figure{flex:none;width:100%;margin:0;scroll-snap-align:center;display:grid;place-items:center;padding:8px}
+.vsc img{max-width:100%;max-height:100%;object-fit:contain}
+.vbot{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;padding:10px 12px 14px}
+.vbot>button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:26px}
+#vctl{grid-column:2}
+#vctl select{background:#151519;color:#fff;border-color:#333}
+.vbot .btn{border-color:#fff;color:#fff}.vbot .btn.p{color:var(--orgink);border-color:var(--org)}
 .phb{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
 .chg{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
 .chg input{position:absolute;inset:0;opacity:0;cursor:pointer}
@@ -277,6 +297,7 @@ textarea.in{height:auto;min-height:120px;padding:10px 12px;line-height:1.5}
 </style>
 <div class="sheet hide" id="sheet" role="dialog" aria-modal="true" aria-label="Fiche du disque"></div>
 <div class="dlg hide" id="dlg"><div><p id="dlgT"></p><div class="row"><button class="btn b" id="dlgOk">Supprimer</button><button class="btn" id="dlgNo">Annuler</button></div></div></div>
+<div class="viewer hide" id="viewer" role="dialog" aria-modal="true" aria-label="Photos"></div>
 <div class="dlg hide" id="scanDlg"><div style="max-width:560px"><h3 style="font-size:22px;margin-bottom:10px">Vise le code-barres</h3><div id="reader"></div><div class="status" id="scanStat">Ouverture de la caméra…</div><button class="btn" id="scanClose">Fermer</button></div></div>
 
 <script>
@@ -361,6 +382,7 @@ function fromRelease(rel,artist){
     tracks:(rel.tracklist||[]).filter(t=>t.type_!=='heading').map(t=>({pos:t.position||'',title:t.title||'',dur:t.duration||''})),
     credits:(rel.extraartists||[]).slice(0,30).map(c=>({name:cleanName(c.anv||c.name),role:c.role||''})),
     notes:dtext(rel.notes).slice(0,1500),
+    images:(rel.images||[]).slice(0,12).map(i=>({src:safeUrl(i.uri),lab:i.type==='primary'?'Pochette':'Photo Discogs'})).filter(x=>x.src),
     cover:safeUrl(img.uri)||safeUrl(rel.thumb),thumb:safeUrl(img.uri150)||safeUrl(img.uri)||safeUrl(rel.thumb),
     members:artist&&artist.members?artist.members.map(m=>({name:cleanName(m.name),active:m.active!==false})):[],
     about:artist?dtext(artist.profile).slice(0,1200):'',
@@ -385,10 +407,13 @@ async function loadRelease(did){
 
 /* ---------- pochettes ---------- */
 function cover(r,big){
-  const c=r.photo||(big?(r.cover||r.thumb):(r.thumb||r.cover)),u=/^data:image\/(jpeg|png|webp);/.test(c||'')?c:safeUrl(c);
+  const c=mainSrc(r)||(big?(r.cover||r.thumb):(r.thumb||r.cover)),u=/^data:image\/(jpeg|png|webp);/.test(c||'')?c:safeUrl(c);
   if(u)return `<div class="cv"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div>`;
   return `<div class="cv gen" style="--h:${hue(r.artist+'|'+r.title)}"><span class="disc"></span><b>${esc(r.title||'Sans titre')}</b></div>`;
 }
+const LABS=['Recto','Verso','Intérieur','Disque · face A','Disque · face B','Rond central','Insert','Autre'];
+function migrate(r){if(r&&r.photo&&!r.photos){r.photos=[{id:'p0',lab:'Recto',src:r.photo}];r.main='p0'}if(r)delete r.photo;return r}
+function mainSrc(r){const p=(r.photos||[]).find(x=>x.id===r.main);return p?p.src:''}
 const stars=n=>`<span class="st" style="--r:${n*10}%" aria-label="${n/2} sur 5">★★★★★</span>`;
 
 /* ---------- liste ---------- */
@@ -572,7 +597,7 @@ async function completeOne(id,priceOnly){
     let n={...r};
     if(!priceOnly){const d=await loadRelease(r.did);for(const k in d){if(d[k]!=null&&d[k]!==''&&!(Array.isArray(d[k])&&!d[k].length))n[k]=d[k]}}
     const p=await fetchPrice(r.did);n={...n,...p};
-    const cur=get(id);if(cur)save({...n,rating:cur.rating,review:cur.review,top:cur.top,fav:cur.fav,pricePaid:cur.pricePaid,status:cur.status,added:cur.added,no:cur.no,photo:cur.photo,listened:cur.listened,condition:cur.condition},true);
+    const cur=get(id);if(cur)save({...n,rating:cur.rating,review:cur.review,top:cur.top,fav:cur.fav,pricePaid:cur.pricePaid,status:cur.status,added:cur.added,no:cur.no,photos:cur.photos,main:cur.main,listened:cur.listened,condition:cur.condition},true);
   }catch(e){toast(errMsg(e));if(e&&e.status===429)stopBulk=true}
   finally{busy.delete(id);render()}
 }
@@ -629,6 +654,7 @@ function previewSheet(){
   return head(d,back)+bar+`<div class="wrap">
     ${c.kind==='release'?`<div class="sec"><h3>Cote</h3><div class="ask">${priceBox(d)}</div></div>`:''}
     ${vers}
+    ${(d.images||[]).length>1?`<div class="sec"><h3>Photos Discogs</h3><div class="gal">${d.images.map((p,i)=>`<button class="ph" data-dimg="${i}"><img src="${esc(p.src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div></div>`:''}
     <div class="sec"><h3>Tracklist</h3>${trackRows(d,false)||'<p class="note">Pas de tracklist sur Discogs.</p>'}</div>
     ${infoSecs(d)}
     ${d.did?`<p class="note" style="margin:16px 0"><a href="https://www.discogs.com/release/${esc(d.did)}" target="_blank" rel="noopener">Voir sur Discogs</a></p>`:''}
@@ -638,11 +664,11 @@ function recSheet(){
   const r=get(sheetCtx.id);if(!r){setTimeout(closeSheet);return ''}
   const want=r.status==='want',tr=r.tracks||[],top=r.top||[],load=busy.has(r.id);
   const tname=i=>tr[i]?tr[i].title:'';
-  const ph=`<div class="phb"><label class="chg">${r.photo?'Changer ma photo':'Mettre ma photo'}<input type="file" accept="image/*" data-a="photo"></label>${r.photo&&(r.cover||r.thumb)?'<button class="chg" data-a="unphoto">Remettre la pochette Discogs</button>':''}</div>`;
-  return head(r,`<button data-a="close">← Retour</button>`,`<button data-a="move">${want?'Je l\'ai ! → Catalogue':'→ À dénicher'}</button>`,ph)+`
+  return head(r,`<button data-a="close">← Retour</button>`,`<button data-a="move">${want?'Je l\'ai ! → Catalogue':'→ À dénicher'}</button>`)+`
   <div class="wrap">
     ${load?`<div class="status busy">Discogs envoie la fiche : pochette, tracklist, cote…</div>`:''}
     ${!r.did?`<div class="ask" style="margin-top:16px"><p class="note" style="margin:0 0 10px">Ce disque n'est pas encore relié à Discogs : pas de vraie pochette ni de cote.</p><button class="btn b s" data-a="findlink">Trouver sur Discogs</button></div>`:''}
+    ${gallery(r)}
     <div class="sec"><h3>${want?'Envie':'Ma note'}</h3>
       <div class="rate">${[1,2,3,4,5].map(i=>{const f=Math.max(0,Math.min(2,(r.rating||0)-(i-1)*2))*50;return `<button data-star="${i}" style="--f:${f}%" aria-label="${i} étoile${i>1?'s':''}">★</button>`}).join('')}<span>${r.rating?String(r.rating/2).replace('.',','):''}</span></div>
       <p class="note">Touche une étoile, retouche-la pour une demi-étoile.${r.rating?' <button class="chip" data-a="unrate" style="min-height:30px">Effacer</button>':''}</p>
@@ -673,7 +699,32 @@ function recSheet(){
     </details>
   </div>`;
 }
-function photoData(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const m=Math.min(i.naturalWidth,i.naturalHeight),k=Math.min(1,700/m),c=document.createElement('canvas');c.width=c.height=Math.round(m*k);c.getContext('2d').drawImage(i,(i.naturalWidth-m)/2,(i.naturalHeight-m)/2,m,m,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};i.onerror=()=>{URL.revokeObjectURL(u);ko()};i.src=u})}
+function photoData(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const w=i.naturalWidth,h=i.naturalHeight,k=Math.min(1,1200/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.78))};i.onerror=()=>{URL.revokeObjectURL(u);ko()};i.src=u})}
+function gallery(r){
+  const ps=r.photos||[],dg=r.images||[];
+  return `<div class="sec"><h3>Mes photos</h3><div class="gal">${ps.map(p=>`<button class="ph" data-ph="${esc(p.id)}"><img src="${esc(p.src)}" alt=""><span>${esc(p.lab)}${r.main===p.id?' · pochette':''}</span></button>`).join('')}<label class="ph add"><input type="file" accept="image/*" multiple data-a="addph"><b>+</b><span>${ps.length?'Ajouter':'Ajouter des photos'}</span></label></div>
+  <p class="note">Recto, verso, intérieur, disques, rond central… Touche une photo pour l'agrandir, la renommer ou en faire la pochette.</p>
+  ${dg.length>1?`<p class="note" style="margin-top:12px">Photos Discogs de ce pressage</p><div class="gal sm">${dg.map((p,i)=>`<button class="ph" data-dimg="${i}"><img src="${esc(p.src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div>`:''}</div>`;
+}
+let vw=null;
+function openViewer(list,i,rid){vw={list,rid};const v=$('#viewer');v.classList.remove('hide');drawViewer(i)}
+function drawViewer(i){
+  const v=$('#viewer'),r=vw.rid&&get(vw.rid),list=vw.rid?(r&&r.photos)||[]:vw.list;
+  if(!list.length){closeViewer();return}
+  i=Math.max(0,Math.min(i,list.length-1));
+  v.innerHTML=`<div class="vtop"><button data-v="x">Fermer</button><span id="vc">${i+1} / ${list.length}</span></div>
+  <div class="vsc" id="vsc">${list.map(p=>`<figure><img src="${esc(p.src)}" alt="" referrerpolicy="no-referrer"></figure>`).join('')}</div>
+  <div class="vbot">${list.length>1?'<button data-v="prev" aria-label="Précédente">‹</button>':''}<div id="vctl"></div>${list.length>1?'<button data-v="next" aria-label="Suivante">›</button>':''}</div>`;
+  const sc=$('#vsc');sc.scrollLeft=i*sc.clientWidth;vw.i=i;ctl();
+  sc.addEventListener('scroll',()=>{const k=Math.round(sc.scrollLeft/Math.max(1,sc.clientWidth));if(k!==vw.i){vw.i=k;vw.del=0;$('#vc').textContent=(k+1)+' / '+list.length;ctl()}},{passive:true});
+}
+function ctl(){
+  const r=vw.rid&&get(vw.rid);if(!r){$('#vctl').innerHTML='';return}
+  const p=(r.photos||[])[vw.i];if(!p)return;
+  $('#vctl').innerHTML=`<select class="in" id="vlab" aria-label="Type de photo">${LABS.map(l=>`<option ${p.lab===l?'selected':''}>${esc(l)}</option>`).join('')}</select>
+  <div class="row" style="justify-content:center;margin-top:8px"><button class="btn s ${r.main===p.id?'p':''}" data-v="main">${r.main===p.id?'C\'est la pochette':'Utiliser comme pochette'}</button><button class="btn s" data-v="del">${vw.del?'Confirmer la suppression':'Supprimer'}</button></div>`;
+}
+function closeViewer(){vw=null;$('#viewer').classList.add('hide');$('#viewer').innerHTML='';if(sheetCtx)renderSheet(true)}
 function newRec(d,status){
   return {...d,id:'d'+d.did+'-'+Date.now().toString(36),status,top:[],fav:null,rating:0,review:'',added:today()};
 }
@@ -686,6 +737,8 @@ async function mirror(r){
 }
 $('#sheet').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||!sheetCtx)return;
+  if(t.dataset.ph){const r=get(sheetCtx.id);if(r)openViewer(null,(r.photos||[]).findIndex(p=>p.id===t.dataset.ph),r.id);return}
+  if(t.dataset.dimg){const src=sheetCtx.kind==='rec'?get(sheetCtx.id):sheetCtx.data;if(src)openViewer(src.images||[],+t.dataset.dimg,null);return}
   const a=t.dataset.a;
   if(a==='close'){if(sheetCtx.parent){const p=sheetCtx.parent;sheetCtx=p;renderSheet();$('#sheet').scrollTop=0;return}return closeSheet()}
   if(t.dataset.rel){const parent=sheetCtx;openPreview('release',+t.dataset.rel).then(()=>{});sheetCtx.parent=parent;return}
@@ -702,7 +755,6 @@ $('#sheet').addEventListener('click',e=>{
   if(a==='refetch')return completeOne(r.id);
   if(a==='findlink'){const id=r.id;closeSheet();location.hash='#ajouter';setTimeout(()=>{setLink(id);st.sq=$('#sq').value;st.bar='';doSearch(1)},50);return}
   if(a==='unrate')return save({...r,rating:0});
-  if(a==='unphoto'){const n={...r};delete n.photo;save(n);toast('Pochette Discogs remise');return}
   if(a==='del'){$('#dlgT').textContent=`Supprimer « ${r.title||'ce disque'} » de Face B ? Sa note, sa chronique et ses prix seront perdus.`;$('#dlg').classList.remove('hide');$('#dlgOk').focus();return}
   if(t.dataset.star){const i=+t.dataset.star;return save({...r,rating:r.rating===i*2?i*2-1:i*2})}
   if(t.dataset.fav){const i=+t.dataset.fav;return save({...r,fav:r.fav===i?null:i})}
@@ -711,7 +763,7 @@ $('#sheet').addEventListener('click',e=>{
 $('#sheet').addEventListener('change',e=>{
   if(!sheetCtx||sheetCtx.kind!=='rec')return;
   const r=get(sheetCtx.id),el=e.target,k=el.dataset.f;if(!r)return;
-  if(el.dataset.a==='photo'){const f=el.files&&el.files[0];el.value='';if(!f)return;photoData(f).then(d=>{save({...get(r.id),photo:d});toast('Photo enregistrée')}).catch(()=>toast('Impossible de lire cette photo'));return}
+  if(el.dataset.a==='addph'){const fs=[...(el.files||[])];el.value='';if(!fs.length)return;(async()=>{let n=0;for(const f of fs){try{const d=await photoData(f);const cur=get(r.id);const ps=[...(cur.photos||[])];const used=new Set(ps.map(p=>p.lab));const lab=LABS.find(l=>!used.has(l)&&l!=='Autre')||'Autre';const id='p'+Date.now().toString(36)+n;ps.push({id,lab,src:d});const up={...cur,photos:ps};if(!up.main&&!(cur.cover||cur.thumb))up.main=id;save(up);n++}catch(_){}}toast(n?`${n} photo${n>1?'s':''} ajoutée${n>1?'s':''}`:'Impossible de lire ces photos')})();return}
   if(!k)return;
   let v=el.value;
   if(k==='year')v=parseInt(v)||null;
@@ -719,9 +771,18 @@ $('#sheet').addEventListener('change',e=>{
   if(k==='genres')v=v.split(',').map(s=>s.trim()).filter(Boolean);
   el.blur();save({...r,[k]:v});
 });
+$('#viewer').addEventListener('click',e=>{
+  const b=e.target.closest('[data-v]');if(!b||!vw)return;const v=b.dataset.v,sc=$('#vsc');
+  if(v==='x')return closeViewer();
+  if(v==='prev'||v==='next'){sc.scrollTo({left:(vw.i+(v==='next'?1:-1))*sc.clientWidth,behavior:'smooth'});return}
+  const r=get(vw.rid);if(!r)return;const p=(r.photos||[])[vw.i];if(!p)return;
+  if(v==='main'){save({...r,main:r.main===p.id?null:p.id},true);ctl();toast(r.main===p.id?'Pochette Discogs remise':'Nouvelle pochette');return}
+  if(v==='del'){if(!vw.del){vw.del=1;ctl();return}vw.del=0;const ps=r.photos.filter(x=>x.id!==p.id);save({...r,photos:ps,main:r.main===p.id?null:r.main},true);toast('Photo supprimée');if(!ps.length)return closeViewer();drawViewer(Math.min(vw.i,ps.length-1))}
+});
+$('#viewer').addEventListener('change',e=>{if(e.target.id!=='vlab'||!vw)return;const r=get(vw.rid);if(!r)return;const ps=r.photos.map((p,i)=>i===vw.i?{...p,lab:e.target.value}:p);save({...r,photos:ps},true)});
 $('#dlgNo').addEventListener('click',()=>$('#dlg').classList.add('hide'));
 $('#dlgOk').addEventListener('click',()=>{$('#dlg').classList.add('hide');const id=sheetCtx&&sheetCtx.id;closeSheet();if(id){remove(id);toast('Disque supprimé')}});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#scanDlg').classList.contains('hide'))closeScan();else if(!$('#dlg').classList.contains('hide'))$('#dlg').classList.add('hide');else if(sheetCtx)closeSheet()});
+document.addEventListener('keydown',e=>{if(vw&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const sc=$('#vsc');sc.scrollTo({left:(vw.i+(e.key==='ArrowRight'?1:-1))*sc.clientWidth,behavior:'smooth'});return}if(e.key!=='Escape')return;if(vw)return closeViewer();if(!$('#scanDlg').classList.contains('hide'))closeScan();else if(!$('#dlg').classList.contains('hide'))$('#dlg').classList.add('hide');else if(sheetCtx)closeSheet()});
 
 /* ---------- liste : événements ---------- */
 $('#list').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openSheet(c.dataset.id)});
@@ -777,7 +838,7 @@ $('#exp').addEventListener('click',()=>{
 function restore(txt){
   try{
     const d=JSON.parse(txt);const list=(Array.isArray(d)?d:d.records||[]).filter(r=>r&&r.id);let n=0;
-    for(const r of list){if(get(r.id))continue;const x={...r};if(x.cover&&!/^https:\/\/|^data:image\//.test(x.cover))x.cover='';save(x,true);n++}
+    for(const r of list){if(get(r.id))continue;const x=migrate({...r});if(x.cover&&!/^https:\/\/|^data:image\//.test(x.cover))x.cover='';save(x,true);n++}
     render();toast(n?`${n} disque${n>1?'s':''} restauré${n>1?'s':''}`:'Rien de nouveau à restaurer');
   }catch(_){toast('Ce n\'est pas une sauvegarde Face B')}
 }
@@ -786,7 +847,7 @@ $('#impTxt').addEventListener('click',()=>restore($('#iotxt').value));
 
 /* ---------- démarrage ---------- */
 window.addEventListener('hashchange',route);
-(async()=>{await Store.open();try{recs=await Store.all()}catch(_){recs=[]}route()})();
+(async()=>{await Store.open();try{recs=(await Store.all()).map(migrate)}catch(_){recs=[]}route()})();
 }
 </script>
 </body>
