@@ -269,6 +269,10 @@ textarea.in{height:auto;min-height:120px;padding:10px 12px;line-height:1.5}
 .dlg{position:fixed;inset:0;z-index:70;background:rgba(5,5,10,.6);display:grid;place-items:center;padding:16px}
 .dlg>div{background:var(--card);border-radius:14px;padding:20px;max-width:380px;width:100%}
 .dlg p{margin:0 0 16px}
+
+.phb{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.chg{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.chg input{position:absolute;inset:0;opacity:0;cursor:pointer}
 #reader{width:100%;max-width:520px;margin:0 auto;border-radius:12px;overflow:hidden;background:#000}
 </style>
 <div class="sheet hide" id="sheet" role="dialog" aria-modal="true" aria-label="Fiche du disque"></div>
@@ -381,7 +385,7 @@ async function loadRelease(did){
 
 /* ---------- pochettes ---------- */
 function cover(r,big){
-  const c=big?(r.cover||r.thumb):(r.thumb||r.cover),u=/^data:image\/(jpeg|png|webp);/.test(c||'')?c:safeUrl(c);
+  const c=r.photo||(big?(r.cover||r.thumb):(r.thumb||r.cover)),u=/^data:image\/(jpeg|png|webp);/.test(c||'')?c:safeUrl(c);
   if(u)return `<div class="cv"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div>`;
   return `<div class="cv gen" style="--h:${hue(r.artist+'|'+r.title)}"><span class="disc"></span><b>${esc(r.title||'Sans titre')}</b></div>`;
 }
@@ -568,7 +572,7 @@ async function completeOne(id,priceOnly){
     let n={...r};
     if(!priceOnly){const d=await loadRelease(r.did);for(const k in d){if(d[k]!=null&&d[k]!==''&&!(Array.isArray(d[k])&&!d[k].length))n[k]=d[k]}}
     const p=await fetchPrice(r.did);n={...n,...p};
-    const cur=get(id);if(cur)save({...n,rating:cur.rating,review:cur.review,top:cur.top,fav:cur.fav,pricePaid:cur.pricePaid,status:cur.status,added:cur.added,no:cur.no,listened:cur.listened,condition:cur.condition},true);
+    const cur=get(id);if(cur)save({...n,rating:cur.rating,review:cur.review,top:cur.top,fav:cur.fav,pricePaid:cur.pricePaid,status:cur.status,added:cur.added,no:cur.no,photo:cur.photo,listened:cur.listened,condition:cur.condition},true);
   }catch(e){toast(errMsg(e));if(e&&e.status===429)stopBulk=true}
   finally{busy.delete(id);render()}
 }
@@ -588,10 +592,10 @@ function infoSecs(r){
   if(r.credits&&r.credits.length)h+=`<div class="sec"><h3>Crédits</h3><dl class="cred">${r.credits.map(c=>`<dt>${esc(c.role)}</dt><dd>${esc(c.name)}</dd>`).join('')}</dl></div>`;
   return h;
 }
-function head(r,left,right){
+function head(r,left,right,photo){
   const tags=(r.genres||[]).concat(r.styles||[]).slice(0,6);
   return `<div class="sh-top"><div class="wrap"><div class="x">${left}${right||''}</div><div class="sh-in">
-    <div>${cover(r,1)}</div>
+    <div>${cover(r,1)}${photo||''}</div>
     <div><h2>${esc(r.title||'Sans titre')}</h2><div class="by">${esc(r.artist)}</div>
     <div class="mt">${esc([r.no?ref(r):'',r.released||r.year,r.label,r.catno,r.country].filter(Boolean).join(' · '))}</div>
     ${r.format?`<div class="mt">${esc(r.format)}</div>`:''}
@@ -634,7 +638,8 @@ function recSheet(){
   const r=get(sheetCtx.id);if(!r){setTimeout(closeSheet);return ''}
   const want=r.status==='want',tr=r.tracks||[],top=r.top||[],load=busy.has(r.id);
   const tname=i=>tr[i]?tr[i].title:'';
-  return head(r,`<button data-a="close">← Retour</button>`,`<button data-a="move">${want?'Je l\'ai ! → Catalogue':'→ À dénicher'}</button>`)+`
+  const ph=`<div class="phb"><label class="chg">${r.photo?'Changer ma photo':'Mettre ma photo'}<input type="file" accept="image/*" data-a="photo"></label>${r.photo&&(r.cover||r.thumb)?'<button class="chg" data-a="unphoto">Remettre la pochette Discogs</button>':''}</div>`;
+  return head(r,`<button data-a="close">← Retour</button>`,`<button data-a="move">${want?'Je l\'ai ! → Catalogue':'→ À dénicher'}</button>`,ph)+`
   <div class="wrap">
     ${load?`<div class="status busy">Discogs envoie la fiche : pochette, tracklist, cote…</div>`:''}
     ${!r.did?`<div class="ask" style="margin-top:16px"><p class="note" style="margin:0 0 10px">Ce disque n'est pas encore relié à Discogs : pas de vraie pochette ni de cote.</p><button class="btn b s" data-a="findlink">Trouver sur Discogs</button></div>`:''}
@@ -668,6 +673,7 @@ function recSheet(){
     </details>
   </div>`;
 }
+function photoData(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const m=Math.min(i.naturalWidth,i.naturalHeight),k=Math.min(1,700/m),c=document.createElement('canvas');c.width=c.height=Math.round(m*k);c.getContext('2d').drawImage(i,(i.naturalWidth-m)/2,(i.naturalHeight-m)/2,m,m,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};i.onerror=()=>{URL.revokeObjectURL(u);ko()};i.src=u})}
 function newRec(d,status){
   return {...d,id:'d'+d.did+'-'+Date.now().toString(36),status,top:[],fav:null,rating:0,review:'',added:today()};
 }
@@ -696,6 +702,7 @@ $('#sheet').addEventListener('click',e=>{
   if(a==='refetch')return completeOne(r.id);
   if(a==='findlink'){const id=r.id;closeSheet();location.hash='#ajouter';setTimeout(()=>{setLink(id);st.sq=$('#sq').value;st.bar='';doSearch(1)},50);return}
   if(a==='unrate')return save({...r,rating:0});
+  if(a==='unphoto'){const n={...r};delete n.photo;save(n);toast('Pochette Discogs remise');return}
   if(a==='del'){$('#dlgT').textContent=`Supprimer « ${r.title||'ce disque'} » de Face B ? Sa note, sa chronique et ses prix seront perdus.`;$('#dlg').classList.remove('hide');$('#dlgOk').focus();return}
   if(t.dataset.star){const i=+t.dataset.star;return save({...r,rating:r.rating===i*2?i*2-1:i*2})}
   if(t.dataset.fav){const i=+t.dataset.fav;return save({...r,fav:r.fav===i?null:i})}
@@ -703,7 +710,9 @@ $('#sheet').addEventListener('click',e=>{
 });
 $('#sheet').addEventListener('change',e=>{
   if(!sheetCtx||sheetCtx.kind!=='rec')return;
-  const r=get(sheetCtx.id),el=e.target,k=el.dataset.f;if(!r||!k)return;
+  const r=get(sheetCtx.id),el=e.target,k=el.dataset.f;if(!r)return;
+  if(el.dataset.a==='photo'){const f=el.files&&el.files[0];el.value='';if(!f)return;photoData(f).then(d=>{save({...get(r.id),photo:d});toast('Photo enregistrée')}).catch(()=>toast('Impossible de lire cette photo'));return}
+  if(!k)return;
   let v=el.value;
   if(k==='year')v=parseInt(v)||null;
   if(k==='pricePaid'||k==='priceMarket')v=v.trim()===''?null:num(v);
