@@ -270,6 +270,9 @@ textarea.in{height:auto;min-height:120px;padding:10px 12px;line-height:1.5}
 .dlg>div{background:var(--card);border-radius:14px;padding:20px;max-width:380px;width:100%}
 .dlg p{margin:0 0 16px}
 
+.spr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:14px}
+.spb{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:#1ed760;color:#000;font-weight:700;text-decoration:none}
+.spw{font-size:13px;color:#fff;opacity:.85}
 .gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
 .ph{all:unset;cursor:pointer;flex:none;width:118px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;position:relative}
 .ph img{width:118px;height:118px;object-fit:cover;border-radius:8px;display:block;background:#222}
@@ -584,9 +587,9 @@ async function openPreview(kind,id){
         const p=await fetchPrice(id);if(sheetCtx&&sheetCtx.id===id)sheetCtx.data={...sheetCtx.data,...p};}
     }
   }catch(e){if(sheetCtx&&sheetCtx.id===id){sheetCtx.loading=false;sheetCtx.err=errMsg(e)}}
-  if(sheetCtx&&sheetCtx.id===id)renderSheet(true);
+  if(sheetCtx&&sheetCtx.id===id){renderSheet(true);ensureSpotify()}
 }
-function openSheet(id,edit){sheetCtx={kind:'rec',id,edit};showSheet();renderSheet();const r=get(id);if(r&&r.did&&!r.full&&cfg.token)completeOne(id)}
+function openSheet(id,edit){sheetCtx={kind:'rec',id,edit};showSheet();renderSheet();ensureSpotify();const r=get(id);if(r&&r.did&&!r.full&&cfg.token)completeOne(id)}
 function showSheet(){$('#sheet').classList.remove('hide');document.body.style.overflow='hidden';$('#sheet').scrollTop=0}
 function closeSheet(){sheetCtx=null;$('#sheet').classList.add('hide');document.body.style.overflow='';render()}
 const busy=new Set();
@@ -597,7 +600,7 @@ async function completeOne(id,priceOnly){
     let n={...r};
     if(!priceOnly){const d=await loadRelease(r.did);for(const k in d){if(d[k]!=null&&d[k]!==''&&!(Array.isArray(d[k])&&!d[k].length))n[k]=d[k]}}
     const p=await fetchPrice(r.did);n={...n,...p};
-    const cur=get(id);if(cur)save({...n,rating:cur.rating,review:cur.review,top:cur.top,fav:cur.fav,pricePaid:cur.pricePaid,status:cur.status,added:cur.added,no:cur.no,photos:cur.photos,main:cur.main,listened:cur.listened,condition:cur.condition},true);
+    const cur=get(id);if(cur)save({...n,rating:cur.rating,review:cur.review,top:cur.top,fav:cur.fav,pricePaid:cur.pricePaid,status:cur.status,added:cur.added,no:cur.no,photos:cur.photos,main:cur.main,sp:cur.sp,listened:cur.listened,condition:cur.condition},true);
   }catch(e){toast(errMsg(e));if(e&&e.status===429)stopBulk=true}
   finally{busy.delete(id);render()}
 }
@@ -617,6 +620,42 @@ function infoSecs(r){
   if(r.credits&&r.credits.length)h+=`<div class="sec"><h3>Crédits</h3><dl class="cred">${r.credits.map(c=>`<dt>${esc(c.role)}</dt><dd>${esc(c.name)}</dd>`).join('')}</dl></div>`;
   return h;
 }
+const SPG='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.6 14.4a.6.6 0 01-.9.2c-2.4-1.5-5.4-1.8-8.9-1-.4.1-.7-.1-.8-.5s.2-.7.5-.8c3.8-.9 7.1-.5 9.8 1.2.3.2.4.6.3.9zm1.2-2.8a.8.8 0 01-1.1.3c-2.8-1.7-7-2.2-10.2-1.2a.8.8 0 01-.5-1.5c3.7-1.1 8.3-.6 11.5 1.3.4.2.5.7.3 1.1zm.1-2.9C14.6 8.8 9.1 8.6 5.9 9.6a1 1 0 11-.6-1.8c3.7-1.1 9.8-.9 13.6 1.4a1 1 0 01-1 1.5z"/></svg>';
+function spBtn(r){
+  if(!r.artist&&!r.title)return '';
+  const q=encodeURIComponent([r.artist&&r.artist!=='Various'?r.artist:'',r.title].filter(Boolean).join(' '));
+  const id=/^[A-Za-z0-9]{10,40}$/.test(r.sp||'')?r.sp:'';
+  const app=id?'spotify:album:'+id:'spotify:search:'+q,web=id?'https://open.spotify.com/album/'+id:'https://open.spotify.com/search/'+q;
+  return `<div class="spr"><a class="spb" href="${esc(app)}">${SPG}${id?'Écouter sur Spotify':'Chercher sur Spotify'}</a><a class="spw" href="${esc(web)}" target="_blank" rel="noopener">${r.sp===undefined?'recherche de l\'album…':id?'ou dans le navigateur':'album introuvable, ouvre la recherche'}</a></div>`;
+}
+const spCache={};let mbLast=0;
+async function mb(path){
+  const w=1100-(Date.now()-mbLast);if(w>0)await sleep(w);mbLast=Date.now();
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+  try{const r=await fetch('https://musicbrainz.org/ws/2/'+path+(path.includes('?')?'&':'?')+'fmt=json',{signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer'});return r.ok?await r.json():null}catch(_){return null}finally{clearTimeout(t)}
+}
+async function findSpotify(artist,title){
+  const key=(artist+'|'+title).toLowerCase();if(key in spCache)return spCache[key];
+  const cl=x=>String(x||'').replace(/\s*[\(\[][^\)\]]*(remaster|edition|deluxe|anniversary|version|reissue)[^\)\]]*[\)\]]/ig,'').replace(/["\\]/g,'').trim();
+  const q=`releasegroup:"${cl(title)}"`+(artist&&artist!=='Various'?` AND artist:"${cl(artist)}"`:'');
+  let id='';
+  const g=await mb('release-group/?limit=5&query='+encodeURIComponent(q));
+  if(g===null){return null}
+  for(const rg of (g['release-groups']||[]).filter(x=>(x.score||0)>=85).slice(0,2)){
+    const rs=await mb('release?limit=100&inc=url-rels&release-group='+rg.id);
+    for(const rel of ((rs&&rs.releases)||[]))for(const x of (rel.relations||[])){const m=/open\.spotify\.com\/album\/([A-Za-z0-9]+)/.exec((x.url&&x.url.resource)||'');if(m){id=m[1];break}}
+    if(id)break;
+  }
+  spCache[key]=id;return id;
+}
+async function ensureSpotify(){
+  const c=sheetCtx;if(!c)return;
+  const o=c.kind==='rec'?get(c.id):c.data;if(!o||o.sp!==undefined||!o.title)return;
+  const id=await findSpotify(o.artist,o.title);
+  if(id===null)return; // réseau : on retentera plus tard
+  if(c.kind==='rec'){const cur=get(c.id);if(cur)save({...cur,sp:id},true)}else if(c.data)c.data.sp=id;
+  if(sheetCtx===c||(sheetCtx&&sheetCtx.id===c.id))renderSheet(true);
+}
 function head(r,left,right,photo){
   const tags=(r.genres||[]).concat(r.styles||[]).slice(0,6);
   return `<div class="sh-top"><div class="wrap"><div class="x">${left}${right||''}</div><div class="sh-in">
@@ -625,6 +664,7 @@ function head(r,left,right,photo){
     <div class="mt">${esc([r.no?ref(r):'',r.released||r.year,r.label,r.catno,r.country].filter(Boolean).join(' · '))}</div>
     ${r.format?`<div class="mt">${esc(r.format)}</div>`:''}
     <div>${tags.map(g=>`<span class="gtag">${esc(g)}</span>`).join('')}</div>
+    ${spBtn(r)}
     ${r.community&&r.community.count?`<div class="mt" style="margin-top:8px">Communauté Discogs : ${esc(String(r.community.avg).replace('.',','))} / 5 (${esc(r.community.count)} votes) · ${esc(r.community.have)} l'ont · ${esc(r.community.want)} le cherchent</div>`:''}
     </div></div></div></div>`;
 }
